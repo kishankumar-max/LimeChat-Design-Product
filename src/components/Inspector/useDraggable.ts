@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
+import { storageKey } from '../../storageKey';
 
 export interface Point {
   x: number;
@@ -23,7 +24,7 @@ const EDGE_MARGIN = 8;
 /** Pointer travel under this many px is a tap, not a drag. */
 const TAP_THRESHOLD = 4;
 
-const STORAGE_KEY = 'lc-inspector:position';
+const STORAGE_KEY = storageKey('lc-inspector:position');
 
 /** Moves `pos` (top-left corner) so a box of `size` stays fully inside `viewport`. */
 export function clampToViewport(pos: Point, size: Size, viewport: Size, margin = EDGE_MARGIN): Point {
