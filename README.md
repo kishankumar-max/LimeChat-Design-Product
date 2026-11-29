@@ -3,7 +3,7 @@
 A prototype product by the LimeChat Design Team for exploring, testing, and
 experiencing product ideas through functional, high-fidelity implementations.
 
-**Live demo:** https://abhimanyusaha-limechat.github.io/LimeChat-Design-Product/
+**Live demo:** https://kishankumar-max.github.io/LimeChat-Design-Product/
 
 This is a React + TypeScript + Vite project: a reusable component library
 (`src/components/`) built to the LimeChat Design System, exercised through a
