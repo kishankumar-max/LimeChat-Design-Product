@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import { LimeChatLogo } from '../Sidebar/icons';
 import { pickerAccounts, type PickerAccount } from '../../data/accountsDemo';
+import { storageKey } from '../../storageKey';
 import './AccountPicker.css';
 
-const PICKED_KEY = 'lc-picked-account';
-const RECENT_KEY = 'lc-recent-accounts';
+const PICKED_KEY = storageKey('lc-picked-account');
+const RECENT_KEY = storageKey('lc-recent-accounts');
 const MAX_RECENT = 3;
 /** Rows rendered before "Show more"; keeps the DOM small for users with hundreds of accounts. */
 const PAGE_SIZE = 40;

@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { clampToViewport, readStoredPosition, useDraggable } from './useDraggable';
+import { storageKey } from '../../storageKey';
 
-const KEY = 'lc-inspector:position';
+const KEY = storageKey('lc-inspector:position');
 
 afterEach(() => {
   localStorage.clear();
