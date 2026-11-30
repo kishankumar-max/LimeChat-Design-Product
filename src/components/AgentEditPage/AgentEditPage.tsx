@@ -316,7 +316,7 @@ function TasksPlaceholder(): ReactNode {
   return (
     <div className="lc-aep__placeholder">
       <Icon name="list-check" className="lc-aep__placeholder-icon" />
-      <p>Tasks for this agent live on the Tasks tab of the agent list.</p>
+      <p>Tasks for this agent live in Tasks, under Automation in the sidebar.</p>
     </div>
   );
 }
