@@ -15,6 +15,8 @@ import { SettingsPage } from './components/SettingsPage';
 import { SettingsScreen } from './components/SettingsScreen';
 import { ContactsScreen } from './components/ContactsScreen';
 import { TicketsScreen } from './components/TicketsScreen';
+import { AnalyticsScreen } from './components/AnalyticsScreen';
+import { ANALYTICS_TABS } from './data/analyticsDemo';
 import { FlowEditorScreen, editorSetup, findFlow } from './components/FlowEditorScreen';
 import { AgentsScreen, BroadcastScreen, BotFlowsScreen, FlowsScreen, KnowledgeBaseScreen, SegmentsScreen, TasksScreen, TemplatesScreen } from './components/ListScreens';
 import { SETTINGS_COPY } from './components/SettingsScreen/settingsTabs';
@@ -58,7 +60,7 @@ const TOP_NAV_BY_PRODUCT = {
     helpDeskTopNav({
       onVoiceCall: () => alert('Voice call'),
       onSelectTicketInbox: (inbox) => alert(`New ticket in: ${inbox.name}`),
-      showActions: selected === 'tickets',
+      showActions: selected === 'tickets' || selected === 'analytics',
     }),
   marketing: () => campaignsTopNav({ onChannelChange: () => alert('Pick channel') }),
   automation: () => automationTopNav({ onChannelChange: () => alert('Pick channel') }),
@@ -68,7 +70,7 @@ export function App() {
   const { signOut } = useClerk();
   const nav = useAppNavigation();
   const { product, selected, page, tab, manageIndustries, integration, inbox, agent, team, rule, changePlan, screenStates, screenState, userSettingsTab, ticketId, flowKind, flowId } = nav;
-  const { switchProduct, leaveCanvas, setTab, setManageIndustries, setIntegration, setInbox, setAgent, setTeam, setRule, setChangePlan, setScreenState, setUserSettingsTab } = nav;
+  const { switchProduct, leaveCanvas, setTab, setManageIndustries, setIntegration, setInbox, setAgent, setTeam, setRule, setChangePlan, setScreenState, setUserSettingsTab, reportId } = nav;
   const preset = sidebarPresets[product];
   // Account/Profile settings reached from the avatar popover — a dedicated
   // page with just those two tabs, separate from the product's own (much
@@ -240,7 +242,13 @@ export function App() {
                           { label: selectedLabel, onClick: () => setTab('upload-files') },
                           { label: KB_COPY[tab].title },
                         ]
-                      : [{ label: selectedLabel }]
+                      : page === 'analytics'
+                        ? [
+                            { label: selectedLabel },
+                            { label: ANALYTICS_TABS.find((t) => t.id === tab)?.label ?? tab, onClick: reportId ? () => setTab(tab) : undefined },
+                            ...(reportId ? [{ label: reportId === 'new' ? 'New report' : 'Edit report' }] : []),
+                          ]
+                        : [{ label: selectedLabel }]
           }
           account={account}
           accountMenu={accountMenu}
@@ -405,6 +413,8 @@ export function App() {
           {page === 'contacts' && <ContactsScreen />}
 
           {page === 'tickets' && <TicketsScreen />}
+
+          {page === 'analytics' && <AnalyticsScreen />}
 
           {page === 'home' && (
             <div style={{ padding: 24 }} data-anchor="home-intro">

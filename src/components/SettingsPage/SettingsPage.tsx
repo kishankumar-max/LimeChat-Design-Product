@@ -4,12 +4,13 @@
  * Generic settings layout: a vertical tab list on the left, a titled content
  * card on the right. `children` renders inside the card.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useScrollFade } from '../../hooks/useScrollFade';
 import { Button } from '../Button';
 import { Tooltip } from '../Tooltip';
 import { Icon } from '../icons';
 import type { IconName } from '../iconPaths';
+import { DetailAside } from './DetailAside';
 import './SettingsPage.css';
 
 export interface SettingsTab {
@@ -32,6 +33,8 @@ export interface DetailPanel {
 export interface SettingsPageProps {
   /** Left tab list. Omit for a single page with no tab list. */
   tabs?: SettingsTab[];
+  /** Accessible name of the tab list. */
+  tabsLabel?: string;
   activeTab?: string;
   onTabChange?: (id: string) => void;
   /** Floats over the bottom of the tab list, in the space under the tabs (e.g. a reviewer's state switcher). Needs `tabs`. */
@@ -78,6 +81,7 @@ const DocsIcon = () => (
 
 export function SettingsPage({
   tabs,
+  tabsLabel = 'Settings',
   activeTab,
   onTabChange,
   tabListFooter,
@@ -96,17 +100,6 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const navScroll = useScrollFade();
   const contentScroll = useScrollFade();
-  const detailScroll = useScrollFade();
-  // Keep the last panel mounted so it can animate out; `open` flips a frame after mount so it animates in.
-  const [heldPanel, setHeldPanel] = useState(detailPanel);
-  if (detailPanel && detailPanel !== heldPanel) setHeldPanel(detailPanel);
-  const [open, setOpen] = useState(false);
-  const wantsOpen = !!detailPanel;
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setOpen(wantsOpen));
-    return () => cancelAnimationFrame(id);
-  }, [wantsOpen]);
-  const panel = detailPanel ?? heldPanel;
   const helpCtas = [
     onWatchVideo && { label: 'Video', tip: 'a video explainer', icon: <PlayCircleIcon />, onClick: onWatchVideo },
     onViewDocs && { label: 'Docs', tip: 'Documentation', icon: <DocsIcon />, onClick: onViewDocs },
@@ -116,7 +109,7 @@ export function SettingsPage({
     <div className="lc-sp">
       {tabs && (
       <div className="lc-sp__side">
-        <nav className="lc-sp__side-panel" data-anchor="settings-tab-list" aria-label="Settings" {...navScroll}>
+        <nav className="lc-sp__side-panel" data-anchor="settings-tab-list" aria-label={tabsLabel} {...navScroll}>
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -201,45 +194,7 @@ export function SettingsPage({
             >
               {children}
             </div>
-            {panel && (
-              <div className="lc-sp__detail-wrap" data-open={open && wantsOpen}>
-                <aside
-                  className="lc-sp__detail"
-                  aria-label={panel.title}
-                  aria-hidden={!wantsOpen || undefined}
-                  onKeyDown={(e) => e.key === 'Escape' && panel.onClose()}
-                >
-                  <div className="lc-sp__detail-header">
-                    <div className="lc-sp__detail-heading">
-                      {panel.icon}
-                      <div className="lc-sp__detail-heading-text">
-                        <h2 className="lc-sp__detail-title">{panel.title}</h2>
-                        {panel.subtitle && (
-                          <span className="lc-sp__detail-subtitle" title={panel.subtitle}>
-                            {panel.subtitle}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="lc-sp__detail-actions">
-                      {panel.actions?.map((action) => (
-                        <Tooltip key={action.label} label={action.label}>
-                          <button type="button" className="lc-sp__detail-btn" aria-label={action.label} onClick={action.onClick}>
-                            <Icon name={action.icon} width={16} height={16} />
-                          </button>
-                        </Tooltip>
-                      ))}
-                      <button type="button" className="lc-sp__detail-btn" aria-label="Close details" onClick={panel.onClose}>
-                        <Icon name="close" width={16} height={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="lc-sp__detail-body" {...detailScroll}>
-                    {panel.children}
-                  </div>
-                </aside>
-              </div>
-            )}
+            <DetailAside panel={detailPanel} />
           </div>
         </div>
       </div>
