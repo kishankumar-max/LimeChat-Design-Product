@@ -17,7 +17,7 @@ describe('useAppNavigation', () => {
     expect(result.current.page).toBe('templates');
     act(() => result.current.select('settings'));
     expect(result.current.page).toBe('settings');
-    act(() => result.current.select('analytics'));
+    act(() => result.current.select('notifications'));
     expect(result.current.page).toBe('home');
     act(() => result.current.switchProduct('marketing'));
     act(() => result.current.select('segments'));

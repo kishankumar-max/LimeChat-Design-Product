@@ -22,6 +22,7 @@ export type Page =
   | 'settings'
   | 'knowledge-base'
   | 'contacts'
+  | 'analytics'
   | 'home';
 
 export const isCanvasPage = (page: Page) =>
@@ -46,6 +47,7 @@ export function pageOf({ product, selected, view, userSettings }: Screen): Page 
   if (product === 'automation' && selected === 'knowledge-base') return 'knowledge-base';
   if (product === 'helpdesk' && selected === 'tickets') return 'tickets';
   if (product === 'helpdesk' && selected === 'contacts') return 'contacts';
+  if (product === 'helpdesk' && selected === 'analytics') return 'analytics';
   return 'home';
 }
 
@@ -61,7 +63,7 @@ export function pageOf({ product, selected, view, userSettings }: Screen): Page 
  */
 export function useAppNavigation() {
   const [screen, setScreen] = useState(() => parseHash(window.location.hash));
-  const { product, selected, tab, manageIndustries, integration, inbox, agent, task, team, rule, changePlan, state, ticket, flow, userSettings } = screen;
+  const { product, selected, tab, manageIndustries, integration, inbox, agent, task, team, rule, changePlan, state, report, ticket, flow, userSettings } = screen;
   const flowKind = flowKindOf(product, selected);
   const page = pageOf(screen);
 
@@ -113,6 +115,8 @@ export function useAppNavigation() {
     screenStates: statesOf(product, selected, tab),
     /** The id of the state the Screen is shown in; '' when it has none. */
     screenState: state,
+    /** The scheduled report being edited; '' when the list shows. */
+    reportId: report,
     ticketId: ticket,
     /** Which Broadcast, Flow or Bot flow list/editor this item opens, if any. */
     flowKind,
@@ -128,7 +132,7 @@ export function useAppNavigation() {
     openUserSettings: (tab: UserSettingsTab) => update({ userSettings: tab }),
     setUserSettingsTab: (tab: UserSettingsTab) => update({ userSettings: tab }),
     /** Picking a tab, even the current one, also closes Manage industries, any partner form, inbox edit and Change plan, and goes back to the tab's first state. */
-    setTab: (id: string) => update({ tab: id, manageIndustries: false, integration: '', inbox: '', agent: '', task: '', team: '', rule: '', changePlan: false, state: '' }),
+    setTab: (id: string) => update({ tab: id, manageIndustries: false, integration: '', inbox: '', agent: '', task: '', team: '', rule: '', changePlan: false, report: '', state: '' }),
     setManageIndustries: (open: boolean) => update({ manageIndustries: open }),
     /** Opens a partner's form on the Integration tab; '' goes back to the tile grid. */
     setIntegration: (id: string) => update({ integration: id }),
@@ -146,5 +150,7 @@ export function useAppNavigation() {
     /** Shows the Screen in another of its states, by id. An id the Screen doesn't have falls back to its first. */
     setScreenState: (id: string) => update({ state: id }),
     openTicket: (id: string) => update({ ticket: id }),
+    /** Opens a scheduled report's page by id, or 'new', from any Analytics report; '' goes back to the list. */
+    setReport: (id: string) => update({ tab: 'scheduled', report: id }),
   };
 }

@@ -5,6 +5,7 @@ import { TICKETS } from '../data/ticketsDemo';
 import { DEMO_AGENTS, DEMO_CANNED, DEMO_CANNED_LIBRARY, DEMO_INBOXES, DEMO_RULES, DEMO_RULE_LIBRARY, DEMO_SLA, DEMO_SLA_LIBRARY, DEMO_TEAMS, INTEGRATION_FORMS, KB_TABS } from '../data/settingsDemo';
 import { AGENTS } from '../data/agentsDemo';
 import { TASKS } from '../data/tasksDemo';
+import { ANALYTICS_TABS } from '../data/analyticsDemo';
 import { FLOW_ROWS } from '../data/flowsDemo';
 import type { BroadcastTab } from '../components/BroadcastHomePage';
 import type { FlowTab } from '../components/FlowsHomePage';
@@ -39,6 +40,8 @@ export type Screen = {
   changePlan: boolean;
   /** Which of its states the Screen is shown in, by id (see `statesOf`): its first by default, '' when it has none. */
   state: string;
+  /** The scheduled report being edited, by id, or 'new' (Helpdesk Analytics → Scheduled Reports); '' when the list shows. */
+  report: string;
   /** The open ticket's id. Only Helpdesk Tickets has one; elsewhere it stays at the default. */
   ticket: string;
   /** The Flow editor's flow: a row id, or 'new' for "+ New". '' outside the editor. */
@@ -46,7 +49,7 @@ export type Screen = {
   userSettings: UserSettingsTab | null;
 };
 
-const DEFAULTS = { view: 'list', manageIndustries: false, integration: '', inbox: '', agent: '', task: '', team: '', rule: '', changePlan: false, ticket: TICKETS[0].id, userSettings: null } as const;
+const DEFAULTS = { view: 'list', manageIndustries: false, integration: '', inbox: '', agent: '', task: '', team: '', rule: '', changePlan: false, report: '', ticket: TICKETS[0].id, userSettings: null } as const;
 
 /** The rows that have an edit page, by Settings tab. */
 const RULE_ROWS_BY_TAB: Record<string, { id: string }[]> = {
@@ -58,6 +61,7 @@ const RULE_ROWS_BY_TAB: Record<string, { id: string }[]> = {
 const TEMPLATE_CHANNELS = ['whatsapp', 'sms', 'email'] satisfies TemplateChannel[];
 /** Each list Screen's List tabs, by `<product>/<item>`; the first is the default. */
 const LIST_TABS: Record<string, readonly string[]> = {
+  'helpdesk/analytics': ANALYTICS_TABS.map((t) => t.id),
   'marketing/broadcast': ['triggered', 'scheduled', 'draft'] satisfies BroadcastTab[],
   'marketing/automation-flows': ['active', 'inactive', 'draft'] satisfies FlowTab[],
   'automation/flows': ['active', 'inactive'] satisfies BotFlowTab[],
@@ -150,6 +154,11 @@ export function toScreen(fields: { product: string; selected: string } & Partial
         : DEFAULTS.rule,
     changePlan: onSettings && product === 'helpdesk' && tab === 'billing' && fields.changePlan === true,
     state: states.find((state) => state.id === fields.state)?.id ?? states[0]?.id ?? '',
+    // Not checked against the demo rows: reports are made on the page, which shows its list for an id it doesn't have.
+    report:
+      product === 'helpdesk' && selected === 'analytics' && tab === 'scheduled' && typeof fields.report === 'string'
+        ? fields.report
+        : DEFAULTS.report,
     ticket:
       product === 'helpdesk' && selected === 'tickets' && TICKETS.some((t) => t.id === fields.ticket)
         ? String(fields.ticket)
@@ -177,6 +186,7 @@ export function parseHash(hash: string): Screen {
     rule: params.get('rule'),
     changePlan: params.get('plans') === '1',
     state: params.get('state'),
+    report: params.get('report'),
     ticket: params.get('ticket'),
     flow: params.get('flow'),
     userSettings: params.get('user'),
@@ -198,6 +208,7 @@ export function toHash(screen: Screen) {
   if (screen.changePlan) params.set('plans', '1');
   const defaultState = statesOf(screen.product, screen.selected, screen.tab)[0]?.id ?? '';
   if (screen.state !== defaultState) params.set('state', screen.state);
+  if (screen.report) params.set('report', screen.report);
   if (screen.ticket !== DEFAULTS.ticket) params.set('ticket', screen.ticket);
   const kind = flowKindOf(screen.product, screen.selected);
   if (kind && screen.view === 'canvas' && screen.flow !== defaultFlow(kind, screen.tab)) params.set('flow', screen.flow);
@@ -206,7 +217,7 @@ export function toHash(screen: Screen) {
   return `#/${screen.product}/${screen.selected}${query ? `?${query}` : ''}`;
 }
 
-const KNOWN_PARAMS = ['view', 'tab', 'flow', 'industries', 'integration', 'inbox', 'agent', 'task', 'team', 'rule', 'plans', 'state', 'ticket', 'user'];
+const KNOWN_PARAMS = ['view', 'tab', 'flow', 'industries', 'integration', 'inbox', 'agent', 'task', 'team', 'rule', 'plans', 'state', 'report', 'ticket', 'user'];
 
 /** The hash with unknown query parameters removed, to compare against `toHash`. */
 export function withoutUnknownParams(hash: string) {

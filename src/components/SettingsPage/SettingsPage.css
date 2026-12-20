@@ -5,7 +5,9 @@
  * the left, a titled content card on the right.
  */
 
-.lc-sp {
+/* The details panel is also used outside .lc-sp (see DetailAside). */
+.lc-sp,
+.lc-sp__detail-wrap {
   --lc-sp-border: var(--v3-grey-400);
   --lc-sp-text-title: var(--v3-text-dark);
   --lc-sp-text-dimmed: var(--v3-text-light);
@@ -19,7 +21,9 @@
   --lc-sp-radius-xs: 8px;
   --lc-sp-font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;
+}
 
+.lc-sp {
   display: flex;
   align-items: flex-start;
   height: 100%;
